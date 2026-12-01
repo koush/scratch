@@ -13,10 +13,10 @@ private fun ArrayList<ByteBuffer>.peekFirst(): ByteBuffer {
 private fun ArrayList<ByteBuffer>.peekLast(): ByteBuffer {
     return get(size - 1)
 }
-private fun ArrayList<ByteBuffer>.removeFirst(): ByteBuffer {
+private fun ArrayList<ByteBuffer>.removeFirstBuffer(): ByteBuffer {
     return removeAt(0)
 }
-private fun ArrayList<ByteBuffer>.addFirst(byteBuffer: ByteBuffer) {
+private fun ArrayList<ByteBuffer>.addFirstBuffer(byteBuffer: ByteBuffer) {
     add(0, byteBuffer)
 }
 
@@ -163,7 +163,7 @@ class ByteBufferList : Buffers {
             need -= read
             offset += read
             if (b.remaining() == 0) {
-                buffers.removeFirst()
+                buffers.removeFirstBuffer()
                 reclaim(b)
             }
         }
@@ -185,7 +185,7 @@ class ByteBufferList : Buffers {
         into.giveReclaimedBuffers(freeBuffers)
 
         while (offset < length) {
-            val b = buffers.removeFirst()
+            val b = buffers.removeFirstBuffer()
             val remaining = b.remaining()
 
             if (remaining == 0) {
@@ -200,7 +200,7 @@ class ByteBufferList : Buffers {
                 subset.limit(need)
                 b.get(subset.array(), 0, need)
                 into.add(subset)
-                buffers.addFirst(b)
+                buffers.addFirstBuffer(b)
                 break
             } else {
                 // this belongs to the new list
@@ -297,7 +297,7 @@ class ByteBufferList : Buffers {
             first = buffers.peekFirst()
             if (first.hasRemaining())
                 break
-            reclaim(buffers.removeFirst())
+            reclaim(buffers.removeFirstBuffer())
         }
 
         if (first.remaining() >= count) {
@@ -310,7 +310,7 @@ class ByteBufferList : Buffers {
         var offset = 0
         var bb: ByteBuffer? = null
         while (offset < count) {
-            bb = buffers.removeFirst()
+            bb = buffers.removeFirstBuffer()
             val toRead = min(count - offset, bb.remaining())
             bb.get(bytes, offset, toRead)
             offset += toRead
@@ -322,8 +322,8 @@ class ByteBufferList : Buffers {
         // if there was still data left in the last buffer we popped
         // toss it back into the head
         if (bb != null && bb.remaining() > 0)
-            buffers.addFirst(bb)
-        buffers.addFirst(ret)
+            buffers.addFirstBuffer(bb)
+        buffers.addFirstBuffer(ret)
         return ret.order(order)
     }
 
@@ -387,19 +387,19 @@ class ByteBufferList : Buffers {
                 return this
             }
         }
-        buffers.addFirst(b)
+        buffers.addFirstBuffer(b)
         return this
     }
 
     override fun free() {
         while (buffers.size > 0) {
-            reclaim(buffers.removeFirst())
+            reclaim(buffers.removeFirstBuffer())
         }
         remaining = 0
     }
 
     override fun readFirst(): ByteBuffer {
-        val ret = buffers.removeFirst()
+        val ret = buffers.removeFirstBuffer()
         remaining -= ret.remaining()
         return ret
     }

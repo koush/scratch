@@ -22,7 +22,8 @@ compileKotlin {
             "-Xallow-kotlin-package",
             "-opt-in=kotlin.Experimental",
             "-opt-in=kotlin.ExperimentalUnsignedTypes",
-            "-opt-in=kotlin.ExperimentalStdlibApi"
+            "-opt-in=kotlin.ExperimentalStdlibApi",
+            "-Xjdk-release=1.8"
     ]
 }
 

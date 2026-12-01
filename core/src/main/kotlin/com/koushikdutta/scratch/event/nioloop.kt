@@ -351,14 +351,11 @@ fun AsyncEventLoop.startThread(name: String = "NIOLoop"): Promise<Unit> {
     Thread({
         try {
             run()
+            deferred.resolve(Unit)
         }
         catch (throwable: Throwable) {
             deferred.reject(throwable)
         }
     }, name).start()
-
-    post {
-        deferred.resolve(Unit)
-    }
     return deferred.promise
 }
